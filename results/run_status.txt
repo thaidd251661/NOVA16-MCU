@@ -1,0 +1,1 @@
+Local TV1 package: Python model 12/12 PASS plus encoding boundaries and PC wrap. HDL NOT RUN (iverilog unavailable). Full MCU pending TV2/TV3. FPGA area/timing NOT RUN. GitHub import includes runnable scripts; re-run after clone to verify imported version.

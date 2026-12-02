@@ -1,0 +1,13 @@
+PASS MODEL smoke: GPIO=000E RF=[0, 7, 7, 14, 0, 0, 0, 0]
+PASS MODEL alu_logic: GPIO=0006 RF=[0, 5, 3, 8, 2, 1, 7, 6]
+PASS MODEL taken: GPIO=0000 RF=[0, 1, 0, 0, 0, 0, 0, 0]
+PASS MODEL not_taken: GPIO=0001 RF=[0, 1, 0, 0, 0, 0, 0, 0]
+PASS MODEL latest: GPIO=0000 RF=[0, 3, 6, 0, 0, 0, 0, 0]
+PASS MODEL halt: GPIO=0000 RF=[0, 9, 0, 0, 0, 0, 0, 0]
+PASS MODEL sat: GPIO=7FFF RF=[0, 32767, 1, 32767, 0, 0, 0, 0]
+PASS MODEL wrap_r0_illegal: GPIO=FFFF RF=[0, 65535, 65535, 0, 0, 0, 0, 0]
+PASS MODEL load_store_out: GPIO=002A RF=[0, 42, 42, 0, 0, 0, 0, 0]
+PASS MODEL wrong_path_halt: GPIO=0004 RF=[0, 4, 0, 0, 0, 0, 0, 0]
+PASS MODEL load_branch: GPIO=0011 RF=[0, 17, 0, 0, 0, 0, 0, 0]
+PASS MODEL negative_sat: GPIO=8000 RF=[0, 32768, 65535, 32768, 0, 0, 0, 0]
+PASS MODEL encoding boundaries and PC wrap; NOT HDL simulation

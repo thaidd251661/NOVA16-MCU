@@ -1,0 +1,1 @@
+Run `python3 scripts/isa_model.py` from repository root to generate all 12 ASM programs, 256-word instruction and data HEX images, and expected traces. Tests are generated deterministically from CASES in the script.
