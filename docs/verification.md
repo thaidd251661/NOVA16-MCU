@@ -1,0 +1,8 @@
+# TV4 — Verification
+1. Sequential independent ISA oracle: scripts/isa_model.py (12 directed cases, encoding limits and PC wrap). Actual local run from TV1 zip: all 12 passed, not HDL.
+2. tb_tv1: RF, bypass, R0, memory address 0/255 and reset retention, ROM, GPIO hold/reset.
+3. tb_alu: 8x8 edge pairs + 10,000 seeded pseudorandom pairs; 20,128 direct adder vectors (both carry-ins), 80,512 ALU operation vectors (8 op values), each checked against independent arithmetic for both backends incl flags.
+4. gen_regression.py: 12 baseline, 9 added directed (including PC wrap and sensor demo), 32 seeded random cases = 53 total. Each run compares all 8 RF and 256 memory words + GPIO, halted and side-effect suppression. Run two configurations (106 HDL cases). Check smoke exact one stall, no-false-stall, R0, taken/not-taken, LD→ST/OUT and LD→BEQ. Capture VCD and logs; watchdog 1000 cycles.
+5. Run bash scripts/run_tests.sh; fail on any FAIL or missing PASS. A missing simulator is NOT RUN, not a pass. Local environment currently has no Icarus.
+ 
+Review note: no generated logs are asserted to be HDL until CI/actual simulator executes. Random tests are reproducible, not exhaustive. Design-level reasoning does not substitute for RTL compile and simulation.

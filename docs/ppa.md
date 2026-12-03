@@ -1,0 +1,7 @@
+# TV5 — Area/delay and FPGA feasibility
+## Apples-to-apples test
+Target HX8K-CT256, Yosys synth_ice40 and nextpnr-ice40, same registered boundary, same seed 1 and 50 MHz target. Clock period 20 ns. Run scripts/run_ppa.sh. Tool version, netlists, placement logs and report JSON are saved in results/ppa; parse_ppa.py reads actual LUT4, carry, FF and routed Fmax. Use same tool build and device for comparison. Benchmark does not include external board pin constraints. No physical test, hold signoff or ASIC mm² result.
+ 
+Compare RCA/CLA adder wrappers first; compare ALU RCA/CLA with SATADD and RCA with/without SATADD; finally compare full MCU initialized to sensor_demo (program-specific optimization caveat). MCU asynchronous data memory may map to distributed logic; synchronous BRAM requires redesign/retiming. I/O timing, board constraints and placement/route need checking before claiming a usable board design. A benchmark meeting 50 MHz alone does not establish MCU 50 MHz.
+ 
+Delta area% = (LUT_CLA-LUT_RCA)/LUT_RCA×100; if actual single-clock Fmax is known, equivalent period =1000/Fmax MHz ns; relative delay improvement from periods = (period_RCA-period_CLA)/period_RCA×100. Report both if available; do not equate internal clock period to standalone gate propagation. FPGA carry chains can favor RCA or make netlists similar. CLA adds fan-in and wiring; compare actual mapping rather than assume. Tool results NOT RUN in local environment (no installed tools); CI may produce actual reports. results/ppa_status.csv is intentionally NOT RUN until measured.
