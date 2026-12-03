@@ -1,5 +1,11 @@
 # TV5 — Area/delay and FPGA feasibility
-## Apples-to-apples test
+
+## Primary target (confirmed by team): Altera DE2
+Assume original DE2 (Cyclone II EP2C35F672C6), not DE2-70/DE2-115. Check marking/device selection on actual board before compilation. Use Quartus II with Cyclone II support (e.g. 13.0 SP1), TimeQuest, clock target 50 MHz / 20 ns. Compare RCA/CLA and SATADD enabled/disabled with identical part, constraints, registered benchmark boundaries and fitter settings. Record total logic elements, registers, memory bits, Fmax, worst setup slack and timing paths; never substitute iCE40 LUT counts for DE2 LEs. Full MCU should also be compiled separately. Physical demo plan: clock CLOCK_50, reset from KEY[0] with synchronization, GPIO result displayed on LEDR[15:0], halted indicator on LEDR[16]. Pin assignments must match the exact board manual; do not program before confirming device and pinout. No DE2 compilation or board test has been performed yet.
+
+Board reference: https://www.terasic.com.tw/cgi-bin/page/archive.pl?CategoryNo=165&Language=English&No=30&PartNo=2
+
+## Secondary automated iCE40 reference
 Target HX8K-CT256, Yosys synth_ice40 and nextpnr-ice40, same registered boundary, same seed 1 and 50 MHz target. Clock period 20 ns. Run scripts/run_ppa.sh. Tool version, netlists, placement logs and report JSON are saved in results/ppa; parse_ppa.py reads actual LUT4, carry, FF and routed Fmax. Use same tool build and device for comparison. Benchmark does not include external board pin constraints. No physical test, hold signoff or ASIC mm² result.
  
 Compare RCA/CLA adder wrappers first; compare ALU RCA/CLA with SATADD and RCA with/without SATADD; finally compare full MCU initialized to sensor_demo (program-specific optimization caveat). MCU asynchronous data memory may map to distributed logic; synchronous BRAM requires redesign/retiming. I/O timing, board constraints and placement/route need checking before claiming a usable board design. A benchmark meeting 50 MHz alone does not establish MCU 50 MHz.
