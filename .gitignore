@@ -1,7 +1,13 @@
 __pycache__/
 *.pyc
+tests/generated/
+tests/*.hex
+tests/*.asm
 results/*_sim
 results/*.vcd
 results/*_hdl.log
 results/smoke_*.log
 results/smoke_sim
+results/ppa/
+results/regression.log
+results/model_results.json
