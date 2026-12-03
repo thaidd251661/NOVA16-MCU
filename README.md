@@ -1,16 +1,130 @@
-# NOVA16 / TV1 — Architecture handoff v1.0
-Đọc [ISA](docs/isa.md) và [interface](docs/interface.md) trước khi viết thêm RTL. Đây là baseline TV1, chưa có xác nhận TV2–TV5.
+<div align="center">
 
-- rtl/: RF, IMEM, DMEM, GPIO, mcu16 wiring và ISA constants.
-- scripts/isa_model.py: assembler + oracle ISA tuần tự, sinh 12 chương trình và expected.
-- tb/: test module TV1 và smoke MCU.
-- results/: kết quả Python; chưa xác nhận HDL/PPA.
+<img src="docs/assets/nova16-banner.svg" alt="NOVA16 — 16-bit pipelined microcontroller" width="100%">
 
-## Chạy
-```sh
-python3 scripts/isa_model.py
+**A compact 16-bit Harvard microcontroller · ALU Innovation · Group 02**
+
+[![Verification](https://github.com/thaidd251661/NOVA16-MCU/actions/workflows/verify.yml/badge.svg?branch=develop)](https://github.com/thaidd251661/NOVA16-MCU/actions/workflows/verify.yml?query=branch%3Adevelop)
+![Verilog](https://img.shields.io/badge/RTL-Verilog--2001-315e86?style=flat-square)
+![FPGA](https://img.shields.io/badge/FPGA-Altera%20DE2-1d8279?style=flat-square)
+![Clock target](https://img.shields.io/badge/Clock%20target-50%20MHz-5369a3?style=flat-square)
+
+[Kiến trúc](#01--kiến-trúc) · [ALU Innovation](#02--alu-innovation) · [Kiểm thử](#03--kiểm-thử) · [Bắt-đầu](#04--bắt-đầu) · [Tài liệu](#05--tài-liệu)
+
+</div>
+
+---
+
+NOVA16 là đồ án thiết kế vi điều khiển 16-bit phục vụ học tập về thiết kế số. Trọng tâm là so sánh hai cấu trúc bộ cộng, tái sử dụng phần cứng cộng/trừ và bổ sung phép cộng bão hòa có dấu (SATADD), tích hợp trong một CPU pipeline 5 tầng.
+
+> [!NOTE]
+> **Bạn đang xem baseline TV1 trên main.** Bản RTL tích hợp, testbench và FPGA scripts nằm ở [develop →](https://github.com/thaidd251661/NOVA16-MCU/tree/develop). Chưa merge bản tích hợp vào main; kết quả DE2 vẫn đang chờ xác minh.
+
+## 01 — Kiến trúc
+
+| Thành phần | Đặc tả |
+| :--- | :--- |
+| Data / instruction width | 16 bit |
+| ISA | 12 lệnh, mã lệnh 16 bit |
+| Program counter | 8 bit, địa chỉ theo word |
+| Register file | 8 × 16 bit, R0 = 0 |
+| Instruction / data memory | Hai không gian riêng, mỗi bộ nhớ 256 × 16 bit |
+| Pipeline | IF → ID → EX → MEM → WB |
+| Hazard handling | Forwarding, load-use stall, branch flush, HALT drain |
+| GPIO | Output 16 bit |
+| FPGA mục tiêu | Altera DE2, Cyclone II; xác nhận mã chip trước khi compile |
+| Clock mục tiêu | 50 MHz / 20 ns — chưa phải kết quả đo trên DE2 |
+
+```mermaid
+flowchart LR
+    IF["IF · Fetch"] --> ID["ID · Decode / RF"]
+    ID --> EX["EX · ALU / Branch"]
+    EX --> MEM["MEM · Data / GPIO"]
+    MEM --> WB["WB · Writeback"]
+    WB -. Writeback .-> ID
+    MEM -. Forwarding .-> EX
+    WB -. Forwarding .-> EX
+    EX -. Redirect .-> IF
+    classDef stage fill:#15364a,stroke:#6ad9c7,color:#effcff,stroke-width:1.5px;
+    classDef alu fill:#1e4960,stroke:#83b0ff,color:#effcff,stroke-width:2px;
+    class IF,ID,MEM,WB stage;
+    class EX alu;
+```
+
+Sơ đồ khái quát; [datapath chi tiết](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/datapath.md) mô tả thêm các khối và đường điều khiển.
+
+## 02 — ALU Innovation
+
+| Kiến trúc | Đặc điểm |
+| :--- | :--- |
+| **RCA** — Ripple Carry Adder | Chuỗi carry nối tiếp 16 bit, cấu trúc đơn giản |
+| **CLA** — Carry Lookahead Adder | Lookahead hai cấp, 4 nhóm × 4 bit |
+| **Shared add/sub** | Dùng chung một bộ cộng với B XOR SUB và Cin = SUB |
+| **SATADD** | Giới hạn kết quả có dấu trong khoảng −32768 đến +32767 |
+
+`ADD` · `SUB` · `AND` · `OR` · `XOR` · `SATADD` · `ADDI` · `LD` · `ST` · `BEQ` · `OUT` · `HALT`
+
+Ví dụ ứng dụng SATADD: cộng hai giá trị cảm biến 30.000 và 5.000. ADD 16-bit cho 0x88B8 (−30.536 nếu diễn giải có dấu), còn SATADD trả 0x7FFF (32.767). Đây là ví dụ dữ liệu khởi tạo bộ nhớ, không phải phép đo cảm biến vật lý.
+
+Xem [thiết kế ALU](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/alu_design.md) để biết công thức carry, overflow và bảng vector.
+
+## 03 — Kiểm thử
+
+| Phạm vi | Quy mô bộ kiểm thử |
+| :--- | ---: |
+| Direct adder vectors | 20.128 |
+| ALU operation vectors | 80.512 |
+| MCU programs | 53 |
+| MCU runs (RCA + CLA) | 106 |
+
+Số trên là quy mô dự kiến của regression; không tự động đồng nghĩa với từng ca đã PASS. Workflow GitHub Actions trên develop đã có lần chạy được báo success. Xem [Actions và artifacts](https://github.com/thaidd251661/NOVA16-MCU/actions/workflows/verify.yml?query=branch%3Adevelop) để đối chiếu log của đúng commit.
+
+**FPGA:** iCE40 là nền tảng PPA tự động tham chiếu. Quartus II / TimeQuest trên DE2 là nền tảng đánh giá chính; kết quả LE, Fmax, setup slack và chạy trên board còn cần xác minh. Không thay thế số liệu DE2 bằng số liệu iCE40.
+
+## 04 — Bắt đầu
+
+Dùng nhánh `develop` để lấy RTL tích hợp. Cần Python 3.10+, Bash và Icarus Verilog (`iverilog`, `vvp`).
+
+```bash
+git clone -b develop https://github.com/thaidd251661/NOVA16-MCU.git
+cd NOVA16-MCU
 bash scripts/run_tests.sh
 ```
-Cần Icarus Verilog (iverilog, vvp). TV2 cung cấp alu16/rca16/cla16; TV3 cung cấp pipeline_core và module con. Chỉ compile toàn MCU sau khi đủ module. Không dùng stub làm sản phẩm cuối.
-Smoke expected: R1=7,R2=7,R3=14,R0=0; DMEM[0]=7, DMEM[1]=0; GPIO=000E, halted=1. Baseline LD→ADD stall 1 chu kỳ; Python không kiểm chứng stall.
-50 MHz là mục tiêu, không phải kết quả. Async read memory có thể không map BRAM. Chưa đo FPGA.
+
+Chạy riêng mô hình ISA: `python3 scripts/isa_model.py`. Script regression sinh các file HEX, so sánh trạng thái kiến trúc và lưu log/VCD trong `results/`.
+
+Benchmark iCE40 (cần Yosys + nextpnr-ice40): `bash scripts/run_ppa.sh`.
+
+```text
+NOVA16-MCU/
+├── rtl/        # MCU, ALU, pipeline, memory & GPIO
+├── tb/         # Module / ALU / full-state regression
+├── scripts/    # ISA model, test generation, simulation, PPA
+├── fpga/       # Registered benchmarks & clock constraints
+├── docs/       # Architecture, contracts and technical notes
+├── tests/      # Generated test programs
+├── results/    # Evidence and measurement status
+└── .github/    # Verification workflow
+```
+
+## 05 — Tài liệu
+
+| Tài liệu | Nội dung |
+| :--- | :--- |
+| [ISA](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/isa.md) | Encoding và ngữ nghĩa 12 lệnh |
+| [Interface](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/interface.md) | Chuẩn giao tiếp RTL |
+| [ALU Design](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/alu_design.md) | RCA, CLA, SATADD, flags |
+| [Pipeline](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/pipeline.md) | Control, forwarding, stall, flush |
+| [Verification](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/verification.md) | Test plan và regression |
+| [FPGA & PPA](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/ppa.md) | DE2 và phương pháp so sánh diện tích / tốc độ |
+| [Team workflow](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/docs/team.md) | Phân công 5 vai trò |
+
+---
+
+<div align="center">
+
+**NOVA16 · Group 02 / ALU Innovation**
+
+Designed for learning. Built in Verilog. Verified with reproducible tests.
+
+</div>
