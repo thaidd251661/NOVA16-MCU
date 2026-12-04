@@ -13,10 +13,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Archive exact checked-out source
+        run: git archive --format=zip --output=/tmp/nova16-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-snapshot
+          path: /tmp/nova16-source.zip
       - name: Install simulator
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Run regression
-        run: bash scripts/run_tests.sh
+        run: bash scripts/run_tests.sh 2>&1 | tee results/run_tests_full.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -36,7 +42,7 @@ jobs:
       - name: Install FPGA tools
         run: sudo apt-get update && sudo apt-get install -y yosys nextpnr-ice40 fpga-icestorm
       - name: Run FPGA comparison
-        run: bash scripts/run_ppa.sh
+        run: mkdir -p results/ppa && bash scripts/run_ppa.sh 2>&1 | tee results/ppa/run_ppa_full.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
