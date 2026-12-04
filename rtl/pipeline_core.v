@@ -32,7 +32,8 @@ module pipeline_core(
  .id_rs1(d_rs1),.id_rs2(d_rs2),.ex_valid(id_ex_valid),.ex_load(x_load),.ex_rd(x_rd),.stall(raw_stall));
  wire [15:0] fa=(fwd_a_sel==1)?m_y:(fwd_a_sel==2)?w_value:x_a;
  wire [15:0] fb=(fwd_b_sel==1)?m_y:(fwd_b_sel==2)?w_value:x_b;
- wire taken=id_ex_valid && x_branch && alu_z;
+ // Experiment: compare forwarded operands in parallel with ALU.
+ wire taken=id_ex_valid && x_branch && (fa==fb);
  wire stop=id_ex_valid && x_halt;
  wire flush=!rst && (taken||stop);
  wire stall=!rst && !flush && !halt_pending && !halted && raw_stall;
