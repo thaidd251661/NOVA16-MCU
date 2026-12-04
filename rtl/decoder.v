@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV3: legal instruction decode; illegal is a side-effect-free bubble.
 `default_nettype none
 module decoder(input wire [15:0] instr,

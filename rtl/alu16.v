@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV2: one adder for ADD, SUB, SATADD.
 `default_nettype none
 module alu16 #(parameter USE_CLA=0, parameter ENABLE_SAT=1)

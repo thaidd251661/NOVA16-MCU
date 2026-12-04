@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV2: two-level 4x4 carry lookahead (not a ripple of four groups).
 `default_nettype none
 module cla16(input wire [15:0] a,b,input wire cin,output wire [15:0] sum,output wire cout);

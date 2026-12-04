@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV1 | NOVA16 v1.0 | asynchronous read, word-addressed ROM
 `default_nettype none
 module imem #(parameter INIT_FILE = "")

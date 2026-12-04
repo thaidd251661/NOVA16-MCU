@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV1 | NOVA16 v1.0 | integration wiring; requires TV2 alu16 and TV3 pipeline_core.
 `default_nettype none
 module mcu16 #(

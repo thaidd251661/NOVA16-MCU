@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV2: structural ripple carry; Verilog-2001.
 `default_nettype none
 module rca16(input wire [15:0] a,b,input wire cin,output wire [15:0] sum,output wire cout);

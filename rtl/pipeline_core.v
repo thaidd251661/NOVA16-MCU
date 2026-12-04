@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV3: in-order five-stage pipeline, async IMEM/DMEM.
 `default_nettype none
 module pipeline_core(

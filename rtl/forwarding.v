@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV3: 0=RF latched, 1=EX/MEM arithmetic, 2=MEM/WB.
 `default_nettype none
 module forwarding(input wire use1,use2,input wire [2:0] rs1,rs2,

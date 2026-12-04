@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // Identical registered timing boundaries for all adder/ALU variants.
 `default_nettype none
 module benchmark_top #(parameter USE_CLA=0)(
