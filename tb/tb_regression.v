@@ -20,10 +20,22 @@ module tb_regression;
   end
   #1;
   $readmemh(imfile,dut.u_imem.mem);$readmemh(dmfile,dut.u_dmem.mem);$readmemh(expfile,expected);
-  if(case_name=="smoke")begin $dumpfile("results/regression_smoke.vcd");$dumpvars(0,tb_regression);end
+  if(case_name=="smoke" || case_name=="taken" || case_name=="sensor_demo" ||
+     case_name=="T01_no_hazard" || case_name=="T02_ex_forward" || case_name=="T03_load_use" ||
+     case_name=="T04_beq_taken" || case_name=="T05_beq_not_taken" || case_name=="T06_halt_drain")begin
+     $dumpfile("results/regression_smoke.vcd");$dumpvars(0,tb_regression);
+  end
   repeat(2) @(negedge clk);rst=0;
   while(halted!==1'b1 && cycles<1000)begin
     @(posedge clk);
+    if((^{dut.u_core.pc,dut.u_core.if_id_valid,dut.u_core.id_ex_valid,dut.u_core.ex_mem_valid,dut.u_core.mem_wb_valid,dut.u_core.stall,dut.u_core.flush,dut.rf_we,dut.mem_we,dut.gpio_we,halted,gpio_out})===1'bx)begin
+      errors=errors+1;$display("FAIL unknown control/architectural signal");
+    end
+    if(dut.rf_we && (^{dut.rf_wa,dut.rf_wd})===1'bx)begin errors=errors+1;$display("FAIL unknown RF write");end
+    if(dut.mem_we && (^{dut.mem_addr,dut.mem_wd})===1'bx)begin errors=errors+1;$display("FAIL unknown RAM write");end
+    if(dut.gpio_we && (^dut.gpio_wd)===1'bx)begin errors=errors+1;$display("FAIL unknown GPIO write");end
+    $display("TRACE cycle=%0d pc=%02h IFID=%b ID=%02h EX=%b EXPC=%02h MEM=%b WB=%b stall=%b flush=%b fwdA=%d fwdB=%d rfwe=%b memwe=%b outwe=%b gpio=%04h",
+       cycles+1,dut.u_core.pc,dut.u_core.if_id_valid,dut.u_core.if_id_pc,dut.u_core.id_ex_valid,dut.u_core.id_ex_pc,dut.u_core.ex_mem_valid,dut.u_core.mem_wb_valid,dut.u_core.stall,dut.u_core.flush,dut.u_core.fwd_a_sel,dut.u_core.fwd_b_sel,dut.rf_we,dut.mem_we,dut.gpio_we,gpio_out);
     if(dut.u_core.stall)begin
       stalls=stalls+1;oldpc=dut.u_core.pc;old_instr=dut.u_core.if_id_instr;old_if_valid=dut.u_core.if_id_valid;
       #1;
@@ -54,6 +66,10 @@ module tb_regression;
   if(case_name=="not_taken" && takens!=0)begin errors=errors+1;$display("FAIL not_taken count");end
   if(case_name=="load_store_out" && stalls!=2)begin errors=errors+1;$display("FAIL LD to ST/OUT stalls");end
   if(case_name=="load_branch" && stalls!=1)begin errors=errors+1;$display("FAIL LD to BEQ stalls");end
+  if(case_name=="T01_no_hazard" && stalls!=0)begin errors=errors+1;$display("FAIL no hazard");end
+  if(case_name=="T03_load_use" && stalls!=1)begin errors=errors+1;$display("FAIL load use");end
+  if(case_name=="T04_beq_taken" && takens!=1)begin errors=errors+1;$display("FAIL branch taken");end
+  if(case_name=="T05_beq_not_taken" && takens!=0)begin errors=errors+1;$display("FAIL branch not taken");end
   if(errors==0)$display("PASS MCU case=%0s cla=%0d cycles=%0d stall=%0d taken=%0d gpio=%h",case_name,USE_CLA,cycles,stalls,takens,gpio_out);
   else $display("FAIL MCU case=%0s cla=%0d errors=%0d",case_name,USE_CLA,errors);
   $finish;

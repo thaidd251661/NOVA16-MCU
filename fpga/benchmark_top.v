@@ -21,3 +21,16 @@ module alu_benchmark_top #(parameter USE_CLA=0, ENABLE_SAT=1)(
  always @(posedge clk)begin ar<=a;br<=b;opr<=op;y<=yr;z<=zr;n<=nr;c<=cr;v<=vr;end
 endmodule
 `default_nettype wire
+
+// DE2 board wrapper; verify pinout and exact device before programming.
+`default_nettype none
+module de2_nova16_top #(parameter USE_CLA=0, IMEM_FILE="", DMEM_FILE="")
+ (input wire CLOCK_50,input wire [0:0] KEY,output wire [17:0] LEDR);
+ reg [1:0] reset_sync=2'b11;
+ always @(posedge CLOCK_50) reset_sync <= {reset_sync[0],~KEY[0]};
+ wire halted;wire [15:0] gpio_out;
+ mcu16 #(.USE_CLA(USE_CLA),.IMEM_FILE(IMEM_FILE),.DMEM_FILE(DMEM_FILE))
+   u_mcu(.clk(CLOCK_50),.rst(reset_sync[1]),.gpio_out(gpio_out),.halted(halted));
+ assign LEDR={1'b0,halted,gpio_out};
+endmodule
+`default_nettype wire

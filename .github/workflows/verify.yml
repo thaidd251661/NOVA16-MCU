@@ -26,6 +26,8 @@ jobs:
             results/*.txt
             results/*.vcd
             results/model_results.json
+            results/test_summary.csv
+            results/tv3/
   fpga:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

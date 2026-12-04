@@ -11,3 +11,9 @@ results/smoke_sim
 results/ppa/
 results/regression.log
 results/model_results.json
+results/tv3/
+results/test_summary.csv
+results/quartus/
+*.qws
+*.qdf
+*.bak

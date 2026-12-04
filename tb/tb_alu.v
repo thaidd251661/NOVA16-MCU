@@ -46,6 +46,14 @@ module tb_alu;
  end
  endtask
  initial begin
+   // Dump only ten directed boundary pairs, then stop recording before random tests.
+   $dumpfile("results/alu_boundary.vcd");$dumpvars(0,tb_alu);
+   testpair(16'hffff,16'h0001);testpair(16'h7fff,16'h0001);
+   testpair(16'h0003,16'h0005);testpair(16'h0005,16'h0003);
+   testpair(16'h8000,16'h0001);testpair(16'h8000,16'hffff);
+   testpair(16'hf0f0,16'h0ff0);testpair(16'hf0f0,16'hf0f0);
+   testpair(16'h0000,16'h0000);testpair(16'h8000,16'h8000);
+   $dumpoff;
    edgeval[0]=0;edgeval[1]=1;edgeval[2]=16'h7fff;edgeval[3]=16'h8000;
    edgeval[4]=16'hffff;edgeval[5]=16'haaaa;edgeval[6]=16'h5555;edgeval[7]=16'h8001;
    for(i=0;i<8;i=i+1)for(j=0;j<8;j=j+1)testpair(edgeval[i],edgeval[j]);

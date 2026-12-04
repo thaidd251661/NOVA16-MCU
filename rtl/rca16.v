@@ -5,8 +5,7 @@ module rca16(input wire [15:0] a,b,input wire cin,output wire [15:0] sum,output 
  assign c[0]=cin;
  genvar i;
  generate for(i=0;i<16;i=i+1) begin: bit_add
-   assign sum[i]=a[i]^b[i]^c[i];
-   assign c[i+1]=(a[i]&b[i])|((a[i]^b[i])&c[i]);
+   full_adder fa(.a(a[i]),.b(b[i]),.cin(c[i]),.sum(sum[i]),.cout(c[i+1]));
  end endgenerate
  assign cout=c[16];
 endmodule
