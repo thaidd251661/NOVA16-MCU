@@ -8,3 +8,5 @@
 
 - Run #9 (687bbb5) verified 126/126 and unchanged iCE40 PPA. Found CI pipe-to-tee could mask failed command; enable pipefail explicitly. Add consistent timescale to delay-free RTL and fail regression on compiler warnings. PPA parser rejects missing variants/unreported Fmax. Changes require fresh CI.
 - User waived physical DE2 demo. DE2 remains optional NOT RUN; 50 MHz remains a measured design target, not a claim.
+
+- Run #12 verified strict CI, zero compiler warnings/errors. Run #14 verified direct equality BEQ with 126/126 identical functional test outcomes; chosen due to measured Fmax gain. 50 MHz still FAIL; DE2 waived as mandatory test. No claim that missing separate member packages were recovered.

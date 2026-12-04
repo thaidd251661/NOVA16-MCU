@@ -18,7 +18,15 @@
 NOVA16 là đồ án thiết kế vi điều khiển 16-bit phục vụ học tập về thiết kế số. Trọng tâm là so sánh hai cấu trúc bộ cộng, tái sử dụng phần cứng cộng/trừ và bổ sung phép cộng bão hòa có dấu (SATADD), tích hợp trong một CPU pipeline 5 tầng.
 
 > [!NOTE]
-> **Integration candidate, verified functional RTL.** Run #8 tested commit [83f1116](https://github.com/thaidd251661/NOVA16-MCU/commit/83f1116ffb8473d9733425d2022391c28c900433). 126/126 MCU runs PASS. Full MCU on iCE40 does **not** meet 50 MHz; DE2 is NOT RUN. Release decision requires review of the current commit.
+> **Functional verification PASS — 126/126 MCU runs, 0 compiler warnings/errors.** Tested [561969a](https://github.com/thaidd251661/NOVA16-MCU/commit/561969a83b82471a5491c60ba6ab9dd423820b6a) · [Actions #14](https://github.com/thaidd251661/NOVA16-MCU/actions/runs/47298011012). MCU CLA đạt 47,15 MHz trên iCE40; chưa đạt 50 MHz. DE2 NOT RUN, không yêu cầu chạy kit.
+
+## Xem kết quả ngay
+
+**[🔬 Verification & Demo — waveform, trace và kết quả](docs/demo.md)** · [126 test cases CSV](results/evidence/run14/test_summary.csv) · [PPA CSV](results/evidence/run14/ppa.csv) · [Actions gốc](https://github.com/thaidd251661/NOVA16-MCU/actions/runs/47298011012)
+
+![Smoke trace from actual simulation](docs/figures/smoke_trace.svg)
+
+GPIO = 0x000E; 11 chu kỳ, 1 stall; HALT loại bỏ lệnh ST sai đường. Xem hướng dẫn tải VCD hoặc mở trace viewer ở trang Demo.
 
 ## 01 — Kiến trúc
 
@@ -77,13 +85,13 @@ Xem [thiết kế ALU](https://github.com/thaidd251661/NOVA16-MCU/blob/develop/d
 | MCU programs | 63 |
 | MCU runs (RCA + CLA) | 126 |
 
-Run #8: 126/126 PASS, 34/34 module checks, hai oracle đồng thuận 63 chương trình. [Log và CSV](results/evidence/run8/) · [Artifacts gốc](https://github.com/thaidd251661/NOVA16-MCU/actions/runs/47296491050). Cảnh báo timescale vẫn có; không phát hiện width mismatch trong log. X/Z được kiểm ở điều khiển và dữ liệu ghi hợp lệ.
+Run #14: 126/126 PASS, 34/34 module checks, hai oracle đồng thuận 63 chương trình; 0 compiler warnings/errors. [Log và CSV](results/evidence/run14/) · [Artifacts gốc](https://github.com/thaidd251661/NOVA16-MCU/actions/runs/47298011012). X/Z được kiểm ở điều khiển và dữ liệu ghi hợp lệ.
 
-**FPGA:** iCE40 là nền tảng PPA tự động tham chiếu. Quartus II / TimeQuest trên DE2 là nền tảng đánh giá chính; kết quả LE, Fmax, setup slack và chạy trên board còn cần xác minh. Không thay thế số liệu DE2 bằng số liệu iCE40.
+**FPGA:** iCE40 là nền tảng PPA thực nghiệm. DE2 là mục tiêu triển khai tùy chọn, NOT RUN. Không thay thế số liệu DE2 bằng số liệu iCE40.
 
 ## 04 — Bắt đầu
 
-Dùng commit đã kiểm chứng hoặc nhánh tích hợp. Cần Python 3.10+, Bash và Icarus Verilog (`iverilog`, `vvp`).
+Dùng commit đã kiểm chứng hoặc nhánh tích hợp; mở Demo trước nếu chỉ cần xem kết quả. Cần Python 3.10+, Bash và Icarus Verilog (`iverilog`, `vvp`).
 
 ```bash
 git clone -b develop https://github.com/thaidd251661/NOVA16-MCU.git
@@ -95,15 +103,15 @@ Chạy riêng mô hình ISA: `python3 scripts/isa_model.py`. Script regression s
 
 Benchmark iCE40 (cần Yosys + nextpnr-ice40): `bash scripts/run_ppa.sh`.
 
-| Cấu hình (run #8) | LUT4 | Fmax MHz | 50 MHz |
+| Cấu hình (run #14) | LUT4 | Fmax MHz | 50 MHz |
 |---|---:|---:|---|
 | RCA adder | 37 | 79.19 | PASS |
 | CLA adder | 41 | 73.94 | PASS |
 | ALU RCA no SAT | 113 | 71.79 | PASS |
 | ALU RCA + SAT | 128 | 54.86 | PASS |
 | ALU CLA + SAT | 128 | 54.92 | PASS |
-| MCU RCA | 485 | 35.95 | FAIL |
-| MCU CLA | 495 | 36.63 | FAIL |
+| MCU RCA | 496 | 42.38 | FAIL |
+| MCU CLA | 513 | 47.15 | FAIL |
 
 DE2 scaffold: `python3 scripts/gen_regression.py`, then `quartus_sh -t fpga/run_quartus_ppa.tcl` from repo root after confirming exact part. NOT RUN; no pin assignments. [EDA Playground guide](eda_playground/README.md).
 

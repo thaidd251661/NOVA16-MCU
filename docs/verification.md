@@ -9,3 +9,6 @@ Review note: no generated logs are asserted to be HDL until CI/actual simulator 
 
 ## Run #8 — verified reconstruction
 Source commit 83f1116ffb8473d9733425d2022391c28c900433. Two independent interpreters agree on all 63 cases, including ten new directed cases T01–T08c; 126/126 HDL runs PASS. 20,148 adder vectors and 80,592 ALU vectors checked on both backends (ten extra directed pairs). 34 module checks PASS. See [evidence](../results/evidence/run8/). The counts from the baseline above remain historical; the original separate TV4 package was not available. No width mismatch seen; timescale warnings remain. X/Z checks cover sampled architectural controls and valid writes, not all internal signals.
+
+## Run #14 — selected implementation
+126/126 MCU PASS, 63/63 dual oracle, 34 module checks, 20,148 adder and 80,592 ALU vectors, 0 compiler warnings/errors. See [evidence](../results/evidence/run14/) and [demo](demo.md). Direct comparator preserved tested behavior. No exhaustive proof; X/Z checks limited to sampled architectural controls and valid writes.
