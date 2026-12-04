@@ -1,0 +1,5 @@
+target,variant,status,notes
+DE2,RCA,NOT RUN,physical demo not required
+DE2,CLA,NOT RUN,physical demo not required
+iCE40,MCU RCA,FAIL,42.378269 MHz vs 50 MHz
+iCE40,MCU CLA,FAIL,47.147575 MHz vs 50 MHz

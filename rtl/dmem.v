@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV1 | NOVA16 v1.0 | asynchronous read, synchronous write
 `default_nettype none
 module dmem #(parameter INIT_FILE = "")

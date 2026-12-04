@@ -1,0 +1,2 @@
+# Control table
+See [pipeline.md](pipeline.md), which is the canonical decoder table for all 12 instructions and illegal encodings. RTL: rtl/decoder.v. R-type funct selects ALU ADD/SUB/AND/OR/XOR/SATADD. The register-write signal is gated by valid and destination != 0 at WB. LD selects memory data at WB; ST and OUT use forwarded data at MEM. Branch uses direct equality of forwarded operands; decoder still selects SUB. HALT flushes younger instructions and drains older writes.

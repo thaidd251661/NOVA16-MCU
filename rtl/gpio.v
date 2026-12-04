@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV1 | NOVA16 v1.0 | 16-bit output register
 `default_nettype none
 module gpio(input wire clk, rst, we, input wire [15:0] wd,

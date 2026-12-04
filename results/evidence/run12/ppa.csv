@@ -1,0 +1,8 @@
+variant,lut4,ff,carry,routed_fmax_mhz,constraint_mhz,setup_50mhz,scope
+alu_cla,128,54,0,54.92091369628906,50,PASS,internal registered clock; no external IO/hold signoff
+alu_rca,128,54,0,54.860652923583984,50,PASS,internal registered clock; no external IO/hold signoff
+alu_rca_no_sat,113,54,0,71.78750610351562,50,PASS,internal registered clock; no external IO/hold signoff
+cla,41,50,0,73.94261932373047,50,PASS,internal registered clock; no external IO/hold signoff
+mcu_cla,495,224,13,36.632720947265625,50,FAIL,internal registered clock; no external IO/hold signoff
+mcu_rca,485,224,13,35.950531005859375,50,FAIL,internal registered clock; no external IO/hold signoff
+rca,37,50,0,79.18910217285156,50,PASS,internal registered clock; no external IO/hold signoff

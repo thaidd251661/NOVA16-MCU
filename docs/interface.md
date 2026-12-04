@@ -1,5 +1,5 @@
 # Interface contract v1.0 — TV1
-Bản đề xuất, chưa xác nhận TV2–TV5. Verilog-2001, named ports, clock cạnh lên, rst đồng bộ active-high. Không tự đổi tên/width/opcode.
+Hợp đồng v1.0 giữ nguyên port, width và opcode. Verilog-2001, named ports, clock cạnh lên, rst đồng bộ active-high. Không tự đổi tên/width/opcode.
 
 | Module | Input | Output | Owner |
 |---|---|---|---|
@@ -7,7 +7,7 @@ Bản đề xuất, chưa xác nhận TV2–TV5. Verilog-2001, named ports, cloc
 | imem (INIT_FILE) | addr[7:0] | instr[15:0] | TV1 |
 | dmem (INIT_FILE) | clk,we,addr[7:0],wd[15:0] | rd[15:0] | TV1 |
 | gpio | clk,rst,we,wd[15:0] | gpio_out[15:0] | TV1 |
-| alu16 (USE_CLA) | a,b[15:0],op[2:0] | y[15:0],z,n,c,v | TV2 |
+| alu16 (USE_CLA, ENABLE_SAT) | a,b[15:0],op[2:0] | y[15:0],z,n,c,v | TV2 |
 | rca16 / cla16 | a,b[15:0],cin | sum[15:0],cout | TV2 |
 | mcu16 (USE_CLA, IMEM_FILE, DMEM_FILE) | clk,rst | gpio_out[15:0],halted | TV1 |
 
@@ -29,7 +29,7 @@ module pipeline_core(
 );
 ```
 - instr_addr là PC IF; instr async. RF địa chỉ ID, read async và WB→ID bypass. RF write MEM/WB valid & regwrite & rd!=0.
-- ALU inputs EX sau forwarding; ADD cho ADDI/LD/ST, SUB nếu dùng Z cho BEQ.
+- ALU inputs EX sau forwarding; ADD cho ADDI/LD/ST, SUB vẫn được decoder chọn cho BEQ; redirect dùng comparator trực tiếp fa==fb (run #14).
 - mem_addr=EX/MEM alu_y[7:0]; mem_wd dữ liệu store forwarded; valid ST mới write. gpio_we valid OUT tại MEM. halted sticky sau drain.
 - IF/ID: valid,pc,instr. ID/EX: valid,pc,src1/src2,uses1/2,rd,val1/2,imm16,off6,alu_op,alu_src_imm,regwrite,memread,memwrite,wb_mem,branch,out,halt. EX/MEM: valid,rd,alu_y,store/out_data,regwrite,memread,memwrite,wb_mem,out. MEM/WB: valid,rd,alu_y,load_data,regwrite,wb_mem.
 - RF source mapping: R rs/rt; ADDI r/0; LD base/0; ST base/rt; BEQ rs/rt; OUT r/0; HALT/illegal 0/0.

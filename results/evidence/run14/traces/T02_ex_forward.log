@@ -1,0 +1,10 @@
+TRACE cycle=1 pc=00 IFID=0 ID=00 EX=0 EXPC=00 MEM=0 WB=0 stall=0 flush=0 fwdA=0 fwdB=0 rfwe=0 memwe=0 outwe=0 gpio=0000
+TRACE cycle=2 pc=01 IFID=1 ID=00 EX=0 EXPC=00 MEM=0 WB=0 stall=0 flush=0 fwdA=0 fwdB=0 rfwe=0 memwe=0 outwe=0 gpio=0000
+TRACE cycle=3 pc=02 IFID=1 ID=01 EX=1 EXPC=00 MEM=0 WB=0 stall=0 flush=0 fwdA=0 fwdB=0 rfwe=0 memwe=0 outwe=0 gpio=0000
+TRACE cycle=4 pc=03 IFID=1 ID=02 EX=1 EXPC=01 MEM=1 WB=0 stall=0 flush=0 fwdA=1 fwdB=0 rfwe=0 memwe=0 outwe=0 gpio=0000
+TRACE cycle=5 pc=04 IFID=1 ID=03 EX=1 EXPC=02 MEM=1 WB=1 stall=0 flush=0 fwdA=1 fwdB=1 rfwe=1 memwe=0 outwe=0 gpio=0000
+TRACE cycle=6 pc=05 IFID=1 ID=04 EX=1 EXPC=03 MEM=1 WB=1 stall=0 flush=0 fwdA=1 fwdB=0 rfwe=1 memwe=0 outwe=0 gpio=0000
+TRACE cycle=7 pc=06 IFID=1 ID=05 EX=1 EXPC=04 MEM=1 WB=1 stall=0 flush=1 fwdA=0 fwdB=0 rfwe=1 memwe=0 outwe=1 gpio=0000
+TRACE cycle=8 pc=06 IFID=0 ID=05 EX=0 EXPC=04 MEM=0 WB=1 stall=0 flush=0 fwdA=0 fwdB=0 rfwe=0 memwe=0 outwe=0 gpio=000e
+TRACE cycle=9 pc=06 IFID=0 ID=05 EX=0 EXPC=04 MEM=0 WB=0 stall=0 flush=0 fwdA=0 fwdB=0 rfwe=0 memwe=0 outwe=0 gpio=000e
+PASS MCU case=T02_ex_forward cla=1 cycles=9 stall=0 taken=0 gpio=000e

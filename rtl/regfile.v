@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // TV1 | NOVA16 v1.0 | Verilog-2001
 `default_nettype none
 module regfile(input wire clk, rst, we,
